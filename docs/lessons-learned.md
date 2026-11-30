@@ -173,3 +173,26 @@ is only acted on once the process is resumed.
 4. Restart the tunnel: `./scripts/21-argocd-ui.sh`, test with `curl -sI http://127.0.0.1:8085 | head -1` → `200 OK`
 Lesson: stop a port-forward with **Ctrl+C**, never Ctrl+Z (Ctrl+Z only pauses it). General troubleshooting order for a UI
 behind a tunnel: cluster → pods → port owner (`lsof`) → tunnel → `curl` → browser; the first step that fails is the problem.
+
+### 28. `docker pull …:26.7.3-9` → "manifest unknown"
+**Problem faced:** the pull failed because tag `26.7.3-9` doesn't exist – `9` was only an example number. (An earlier
+`docker pull …:<tag>` did nothing at all: in the shell `<tag>` means "read input from a file called tag".)
+**Date & time:** 2026-11-28 10:35 AEDT
+**Fix/solution:** the image tag is `26.7.3-<GitHub Actions run number>`. Find the run numbers with
+`gh run list --workflow keycloak-image.yml --json number,displayTitle,conclusion,createdAt --jq '.[] | "\(.number) \(.conclusion) \(.displayTitle)"'`
+and pick the newest successful run (here **7** → `26.7.3-7`). Always replace `<…>` placeholders with real values.
+
+### 29. `kubectl get cluster,keycloak,pods -w` → "you may only specify a single resource type"
+**Problem faced:** `kubectl ... -w` (watch) refused several resource types in one command.
+**Date & time:** 2026-11-30 19:42 AEDT
+**Fix/solution:** `-w` works with one type only. Either list all types once without `-w`
+(`kubectl -n ring0 get cluster,keycloak,pods`), or watch just the pods: `kubectl -n ring0 get pods -w`.
+For a refreshing multi-type view: `watch -n 5 kubectl -n ring0 get cluster,keycloak,pods` (`brew install watch`).
+
+### 30. `git commit` says "nothing to commit" for Phase 2d
+**Problem faced:** `git add charts argocd/apps && git commit` → "nothing to commit, working tree clean" – the 2d chart had
+already been committed and pushed in an earlier commit, so Argo CD had deployed ring0 with image tag `latest`.
+**Date & time:** 2026-11-30 19:42 AEDT
+**Fix/solution:** check what is already on GitHub: `git log --oneline -5 -- charts argocd/apps`. Pinning the tag
+(`latest` → `26.7.3-7`) is a new change: commit and push it, and Argo CD rolls ring0 to the pinned image.
+Lesson: `latest` hides which build is running – pin immutable tags so every rollout is a visible Git change.

@@ -5,5 +5,5 @@ keycloak:
   image:
     # Pin to the tag GitHub Actions built (GitHub repo → Packages → keycloak, or `gh run list`).
     # Changing this tag and pushing = a software rollout to ring0.
-    tag: latest
+    tag: 26.7.3-7          # GitHub Actions run 7 (includes the Phase 1b theme fix)
   instances: 2
