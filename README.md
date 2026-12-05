@@ -52,7 +52,7 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
 - [x] **1b. Login theme CSS + logo** – verified locally (`Welcome to KC Platform`, logo, `kcplatform.css`)
 - [x] **2. GitOps base** – Argo CD, app-of-apps, Keycloak Operator, CloudNativePG, ring0 Helm chart – steps in [`argocd/README.md`](argocd/README.md)
   (ring0: PostgreSQL + 2 Keycloak pods on image 26.7.3-7, one cache cluster across az-a/az-b, themed login page)
-- [ ] **3. Traffic** – Envoy Gateway, login/admin hostnames, TLS
+- [ ] **3. Traffic** – Envoy Gateway, login/admin hostnames, TLS – steps in [`platform/gateway/README.md`](platform/gateway/README.md)
 - [ ] **3b. Public access** – Cloudflare Tunnel (`cloudflared` in the cluster) + Cloudflare Access on the admin hostname
 - [ ] **4. Config as code** – realm in Git, keycloak-config-cli Job
 - [ ] **5. Synthetic logins** – smoke-test Job as Argo CD PostSync gate

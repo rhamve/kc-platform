@@ -1,0 +1,14 @@
+# Tells Argo CD that docker.io/envoyproxy is a Helm chart registry in OCI format (public – no credentials).
+# Argo CD reads Secrets with this label as repository definitions.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: repo-envoyproxy-oci
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  name: envoyproxy
+  type: helm
+  url: docker.io/envoyproxy
+  enableOCI: "true"

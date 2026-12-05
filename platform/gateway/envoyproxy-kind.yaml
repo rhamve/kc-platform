@@ -1,0 +1,37 @@
+# How Envoy Gateway runs the Envoy proxy pods in kind on a Mac:
+#  Mac :8880 ──(kind extraPortMappings)──► control-plane node :80 ──(hostPort)──► Envoy container :8080
+# - Service type ClusterIP: kind on a Mac has no reachable LoadBalancer
+# - pinned to the control-plane node (label ingress-ready=true), where the host port mapping lives
+# - hostPort 80 added to the Envoy container's listener port 8080 (the Gateway listener port below)
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: kind-hostport
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: ClusterIP
+      envoyDeployment:
+        replicas: 1
+        pod:
+          nodeSelector:
+            ingress-ready: "true"
+          tolerations:
+            - key: node-role.kubernetes.io/control-plane
+              operator: Exists
+              effect: NoSchedule
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              template:
+                spec:
+                  containers:
+                    - name: envoy
+                      ports:
+                        - containerPort: 8080
+                          hostPort: 80
+                          protocol: TCP

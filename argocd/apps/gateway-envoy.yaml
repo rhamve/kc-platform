@@ -1,0 +1,26 @@
+# Envoy Gateway – implements the Kubernetes Gateway API (installs the Gateway API CRDs + the controller).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gateway-envoy
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/background
+spec:
+  project: default
+  source:
+    repoURL: docker.io/envoyproxy      # OCI Helm registry (see repo-envoyproxy-oci.yaml)
+    chart: gateway-helm
+    targetRevision: v1.10.0
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: envoy-gateway-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true            # Gateway API + Envoy Gateway CRDs are large

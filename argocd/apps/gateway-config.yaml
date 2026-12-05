@@ -1,0 +1,24 @@
+# Our gateway: GatewayClass + EnvoyProxy (kind host-port wiring) + the shared Gateway + first route (Argo CD UI).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gateway-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"  # after Envoy Gateway and its CRDs (-5)
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/background
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rhamve/kc-platform.git
+    targetRevision: main
+    path: platform/gateway
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - SkipDryRunOnMissingResource=true  # CRDs may still be registering on the very first sync

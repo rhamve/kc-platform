@@ -1,0 +1,16 @@
+# The one shared entry point for the lab: plain HTTP on listener port 8080 (reached from the Mac on :8880).
+# Routes in any namespace may attach (lab setting); TLS comes later.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: platform-gw
+  namespace: envoy-gateway-system
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8080
+      allowedRoutes:
+        namespaces:
+          from: All
