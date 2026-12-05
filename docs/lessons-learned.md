@@ -196,3 +196,12 @@ already been committed and pushed in an earlier commit, so Argo CD had deployed 
 **Fix/solution:** check what is already on GitHub: `git log --oneline -5 -- charts argocd/apps`. Pinning the tag
 (`latest` → `26.7.3-7`) is a new change: commit and push it, and Argo CD rolls ring0 to the pinned image.
 Lesson: `latest` hides which build is running – pin immutable tags so every rollout is a visible Git change.
+
+### 31. Keycloak status warning: "A ServiceMonitor will not be created because `metrics-enabled` is not true"
+**Problem faced:** the `Keycloak` resource's `HasErrors` condition carried this warning, although the image was built with
+`KC_METRICS_ENABLED=true`. The operator only looks at the options in the **Keycloak resource**, not at what is baked
+into the image, so it doesn't know metrics are on.
+**Date & time:** 2026-12-05 15:19 AEDT
+**Fix/solution:** harmless for now (no Prometheus yet). In Phase 7 (observability) add to `values-ring0.yaml`
+`additionalOptions: [{ name: metrics-enabled, value: "true" }]` – the same value as in the image, so it doesn't count as a
+changed build option – and enable `serviceMonitor` in the Keycloak resource.

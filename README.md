@@ -50,7 +50,8 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
 - [x] **1. Custom Keycloak image** – Dockerfile + theme + GitHub Actions (multi-arch → GHCR) – steps in [`image/README.md`](image/README.md)
   (first build ✓ in 3m; remaining check: anonymous `docker pull` of the image)
 - [x] **1b. Login theme CSS + logo** – verified locally (`Welcome to KC Platform`, logo, `kcplatform.css`)
-- [ ] **2. GitOps base** – Argo CD, app-of-apps, Keycloak Operator, CloudNativePG, ring0 Helm chart – steps in [`argocd/README.md`](argocd/README.md)
+- [x] **2. GitOps base** – Argo CD, app-of-apps, Keycloak Operator, CloudNativePG, ring0 Helm chart – steps in [`argocd/README.md`](argocd/README.md)
+  (ring0: PostgreSQL + 2 Keycloak pods on image 26.7.3-7, one cache cluster across az-a/az-b, themed login page)
 - [ ] **3. Traffic** – Envoy Gateway, login/admin hostnames, TLS
 - [ ] **3b. Public access** – Cloudflare Tunnel (`cloudflared` in the cluster) + Cloudflare Access on the admin hostname
 - [ ] **4. Config as code** – realm in Git, keycloak-config-cli Job

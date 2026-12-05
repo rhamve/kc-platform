@@ -5,8 +5,8 @@
 | **2a** | Install Argo CD, open the UI, log in | ✅ done (server v3.5.2) |
 | **2b** | App-of-apps: one root Application → everything else from Git | ✅ done (root Synced/Healthy) |
 | **2c** | Operators: CloudNativePG + Keycloak Operator (ring0) | ✅ done (both operators Running) |
-| **2d** | `keycloak-ring` Helm chart: PostgreSQL + Keycloak (GHCR image) | ← this step |
-| 2e | Verify: status, cluster view, admin login | |
+| **2d** | `keycloak-ring` Helm chart: PostgreSQL + Keycloak (GHCR image) | ✅ done (image 26.7.3-7, rolling update via `Auto`) |
+| **2e** | Verify: status, cluster view, admin login | ✅ done (Ready=True, 2-member cluster view, kcplatform login) |
 
 ## 2a – Install Argo CD
 
