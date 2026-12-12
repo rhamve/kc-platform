@@ -205,3 +205,33 @@ into the image, so it doesn't know metrics are on.
 **Fix/solution:** harmless for now (no Prometheus yet). In Phase 7 (observability) add to `values-ring0.yaml`
 `additionalOptions: [{ name: metrics-enabled, value: "true" }]` – the same value as in the image, so it doesn't count as a
 changed build option – and enable `serviceMonitor` in the Keycloak resource.
+
+### 32. ring0 Keycloak admin console: login refused on http://localhost:8095
+**Problem faced:** after a restart, the login form on `localhost:8095/admin` (port-forward to ring0) didn't accept the
+login. Two usual causes: the wrong credentials – ring0 doesn't use the Compose lab's `admin/admin` nor the Argo CD
+password – or stale cookies, because the Compose lab (`localhost:8080`) and ring0 (`localhost:8095`) both have a
+`master` realm and browsers ignore ports for cookies.
+**Date & time:** 2026-12-12 10:55 AEDT
+**Fix/solution:** it was the password. ring0's first admin comes from the operator:
+`kubectl -n ring0 get secret keycloak-initial-admin -o jsonpath='{.data.password}' | base64 -d` (user `temp-admin`).
+For cookie clashes: a fresh private window, or delete cookies for `localhost`. Keycloak logs the reason as
+`LOGIN_ERROR … error=invalid_user_credentials` or `cookie_not_found`. Phase 3b removes the clash for good: ring0 gets
+its own hostnames (`admin.ring0.localtest.me`).
+
+### 33. GitHub email: "Run failed: .github/workflows/dependabot.yml – No jobs were run"
+**Problem faced:** every push triggered a failed run named `dependabot.yml`. The Dependabot config had been placed in
+`.github/workflows/`, so GitHub treated it as a **workflow** – it has no `jobs:`, so the run fails. Dependabot itself
+only reads its config from `.github/dependabot.yml`, so it wasn't working either.
+**Date & time:** 2026-12-12 12:46 AEDT
+**Fix/solution:** move it one folder up:
+`git mv .github/workflows/dependabot.yml .github/dependabot.yml && git commit -m "ci: dependabot config in the right place" && git push`.
+Check: repo → **Insights → Dependency graph → Dependabot** lists `github-actions`, and the failure emails stop.
+Lesson: `.github/workflows/` = only workflow files (with `on:` and `jobs:`); `.github/` = config files like `dependabot.yml`.
+
+### 34. Rolling update: old Keycloak pods show `Error` while terminating
+**Problem faced:** during the 3b/3c rolling update, `keycloak-1` and then `keycloak-0` went `Terminating` → `Error`
+before being recreated.
+**Date & time:** 2026-12-12 12:40 AEDT
+**Fix/solution:** nothing to fix – when Kubernetes stops a Java process it exits with a non-zero code (143 = SIGTERM),
+which `kubectl` shows as `Error` for a moment. What matters: the new pod reaches `1/1 Running` before the next old one
+stops (here keycloak-1 was Ready after 15s, then keycloak-0 was replaced) – that's a zero-downtime rolling update.
