@@ -32,7 +32,15 @@ spec:
     {{- with .Values.keycloak.hostname.hostname }}
     hostname: {{ . }}
     {{- end }}
+    {{- with .Values.keycloak.hostname.admin }}
+    admin: {{ . }}
+    {{- end }}
     strict: {{ .Values.keycloak.hostname.strict }}
+    backchannelDynamic: {{ .Values.keycloak.hostname.backchannelDynamic }}
+  {{- with .Values.keycloak.proxyHeaders }}
+  proxy:
+    headers: {{ . }}
+  {{- end }}
   ingress:
     enabled: false                        # no Ingress controller; Gateway API routes come in Phase 3
   resources:

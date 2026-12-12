@@ -7,3 +7,14 @@ keycloak:
     # Changing this tag and pushing = a software rollout to ring0.
     tag: 26.7.3-7          # GitHub Actions run 7 (includes the Phase 1b theme fix)
   instances: 2
+  # Phase 3c: Keycloak builds its links, redirects and token issuer from these public URLs
+  hostname:
+    hostname: http://login.ring0.localtest.me:8880
+    admin: http://admin.ring0.localtest.me:8880
+    strict: true
+  proxyHeaders: xforwarded
+
+# Phase 3b: routes on the shared gateway (Mac port 8880)
+routes:
+  loginHost: login.ring0.localtest.me
+  adminHost: admin.ring0.localtest.me

@@ -23,9 +23,20 @@ keycloak:
   # No TLS inside the cluster yet: the Gateway terminates TLS in Phase 3
   httpEnabled: true
   hostname:
-    hostname: ""            # empty + strict false = use the request's host (port-forward in 2e)
-    strict: false
+    hostname: ""            # public URL for login/token endpoints, e.g. http://login.ring0.localtest.me:8880
+    admin: ""               # admin console URL, e.g. http://admin.ring0.localtest.me:8880
+    strict: false           # true once hostname is set: Keycloak ignores the request's Host header
+    backchannelDynamic: true  # pods/services inside the cluster may call Keycloak by its Service name
+  proxyHeaders: ""          # "xforwarded" behind the gateway: trust X-Forwarded-* from Envoy
   resources:
     requests: { cpu: 200m, memory: 768Mi }
     limits:   { memory: 1536Mi }
   additionalOptions: []     # extra Keycloak options: [{ name: log-level, value: INFO }]
+
+# Gateway API routes (Phase 3b). Hostnames empty = no route.
+routes:
+  gateway:
+    name: platform-gw
+    namespace: envoy-gateway-system
+  loginHost: ""             # e.g. login.ring0.localtest.me – public paths only, /admin NOT routed
+  adminHost: ""             # e.g. admin.ring0.localtest.me – admin console + Admin API
