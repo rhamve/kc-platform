@@ -3,9 +3,9 @@
 | Step | What | Status |
 |---|---|---|
 | **3a** | Envoy Gateway + one shared Gateway on the Mac's port **8880**; first route: Argo CD UI | ✅ done – first try (`curl` → 200 OK) |
-| **3b** | Keycloak routes: `login.ring0.localtest.me` (public paths) and `admin.ring0.localtest.me` (admin console) | ← this step |
-| **3c** | Keycloak `hostname` / `hostname-admin` / `proxy-headers` to match the routes | ← this step (together with 3b) |
-| 3d | Admin/engine split: `keycloak-admin` (1 pod) + `keycloak-engine` (2 pods), one DB, one cache cluster | |
+| **3b** | Keycloak routes: `login.ring0.localtest.me` (public paths) and `admin.ring0.localtest.me` (admin console) | ✅ done (+ `/admin` redirect, lesson 35) |
+| **3c** | Keycloak `hostname` / `hostname-admin` / `proxy-headers` to match the routes | ✅ done (issuer = public URL) |
+| **3d** | Admin/engine split: `keycloak-admin` (1 pod) + `keycloak-engine` (2 pods), one DB, one cache cluster | |
 
 ## How a request gets in
 ```
@@ -119,7 +119,7 @@ charts/keycloak-ring/values-ring0.yaml           ring0 hostnames, strict, xforwa
    curl -s -o /dev/null -w "%{http_code}\n" http://admin.ring0.localtest.me:8880/admin/      # → 200 or 302
    ```
 5. Browser (private window):
-   - **http://admin.ring0.localtest.me:8880/admin** → admin console → log in with the ring0 admin
+   - **http://admin.ring0.localtest.me:8880/admin** (redirects to `/admin/master/console/`) → log in with the ring0 admin
    - **http://login.ring0.localtest.me:8880/realms/master/account** → the KC Platform login page on the public hostname
    - The port-forward on `localhost:8095` is no longer needed (and now redirects to the public hostnames)
 

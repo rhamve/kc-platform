@@ -235,3 +235,19 @@ before being recreated.
 **Fix/solution:** nothing to fix – when Kubernetes stops a Java process it exits with a non-zero code (143 = SIGTERM),
 which `kubectl` shows as `Error` for a moment. What matters: the new pod reaches `1/1 Running` before the next old one
 stops (here keycloak-1 was Ready after 15s, then keycloak-0 was replaced) – that's a zero-downtime rolling update.
+
+### 35. Admin console: http://admin.ring0.localtest.me:8880/admin → 404 through the gateway
+**Problem faced:** after Phase 3b/3c, `/admin/` on the admin hostname returned 404, while the login hostname worked.
+- `curl -v` showed Keycloak's security headers (`referrer-policy`, `strict-transport-security`, …) → **Keycloak** sent the 404, not Envoy; the HTTPRoute was `Accepted` / `ResolvedRefs`.
+- First theory – Envoy sending `X-Forwarded-Port: 8080` – was **wrong**: direct tests with port 8080, 8880 or no port all gave 302.
+- A temporary `traefik/whoami` mirror behind the gateway showed what Envoy really sends: `Host` (with :8880),
+  `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Envoy-External-Address`, `X-Request-Id`.
+- Sending those headers directly to Keycloak reproduced the 404 (test D) → with `proxy-headers: xforwarded` and an
+  `X-Forwarded-For` header, Keycloak's bare `/admin/` shortcut answers 404. The console's real path
+  `/admin/master/console/` returned **200** through the gateway (test E), and so did the realm endpoints (test F).
+**Date & time:** 2026-12-12 13:08 AEDT (solved 2026-12-25 18:29 AEDT)
+**Fix/solution:** use http://admin.ring0.localtest.me:8880/admin/master/console/ – and the admin HTTPRoute now redirects
+`/admin` and `/admin/` to `/admin/master/console/` (Gateway API `RequestRedirect` filter, `ReplaceFullPath`), so the
+short URL works too. Lessons: (1) find **who** answered (headers) before changing anything; (2) a mirror like whoami
+shows exactly what a proxy sends; (3) reproduce the failure with those exact headers to prove the cause – and record
+the theories that turned out wrong.

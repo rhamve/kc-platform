@@ -41,6 +41,18 @@ spec:
   hostnames:
     - {{ . }}
   rules:
+    # /admin and /admin/ → straight to the console. Keycloak's own /admin/ shortcut answers 404 when the request
+    # carries X-Forwarded-For (i.e. comes through the gateway) – see docs/lessons-learned.md entry 35.
+    - matches:
+        - path: { type: Exact, value: /admin }
+        - path: { type: Exact, value: /admin/ }
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /admin/master/console/
+            statusCode: 302
     - matches:
         - path: { type: PathPrefix, value: / }
       backendRefs:

@@ -10,6 +10,17 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
   notes in `docker.md`, `oauth.md`, `saml/`
 - ISVA `iamlab` Docker lab
 
+## 📍 Where I am (updated at every step)
+| | |
+|---|---|
+| **Last done** | Phase 3b/3c: Keycloak through the gateway – admin console works at http://admin.ring0.localtest.me:8880/admin/master/console/ (25 Dec 2026) |
+| **Doing now** | Push the `/admin` redirect fix (HTTPRoute) – then http://admin.ring0.localtest.me:8880/admin works too |
+| **Next** | Phase 3d: admin/engine split (`keycloak-admin` 1 pod + `keycloak-engine` 2 pods) |
+| **Start the lab** | see "Stop and start" below |
+| **URLs** | Argo CD http://argocd.localtest.me:8880 · Keycloak admin http://admin.ring0.localtest.me:8880/admin/master/console/ · Keycloak login http://login.ring0.localtest.me:8880/realms/master/account |
+| **Logins** | Argo CD: `admin` + your password · Keycloak ring0: `kubectl -n ring0 get secret keycloak-initial-admin -o jsonpath='{.data.username}' \| base64 -d` (and `.data.password`) |
+| **Problems so far** | [docs/lessons-learned.md](docs/lessons-learned.md) |
+
 ## Target architecture
 
 ```
@@ -52,7 +63,7 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
 - [x] **1b. Login theme CSS + logo** – verified locally (`Welcome to KC Platform`, logo, `kcplatform.css`)
 - [x] **2. GitOps base** – Argo CD, app-of-apps, Keycloak Operator, CloudNativePG, ring0 Helm chart – steps in [`argocd/README.md`](argocd/README.md)
   (ring0: PostgreSQL + 2 Keycloak pods on image 26.7.3-7, one cache cluster across az-a/az-b, themed login page)
-- [ ] **3. Traffic** – Envoy Gateway, login/admin hostnames, TLS – steps in [`platform/gateway/README.md`](platform/gateway/README.md)
+- [ ] **3. Traffic** – Envoy Gateway ✅, login/admin hostnames ✅, admin/engine split, TLS – steps in [`platform/gateway/README.md`](platform/gateway/README.md)
 - [ ] **3b. Public access** – Cloudflare Tunnel (`cloudflared` in the cluster) + Cloudflare Access on the admin hostname
 - [ ] **4. Config as code** – realm in Git, keycloak-config-cli Job
 - [ ] **5. Synthetic logins** – smoke-test Job as Argo CD PostSync gate
