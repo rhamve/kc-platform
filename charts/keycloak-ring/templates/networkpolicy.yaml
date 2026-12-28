@@ -1,0 +1,34 @@
+{{- if .Values.keycloak.networkPolicy }}
+# Who may talk to the ring's Keycloak pods (admin AND engine – label app=keycloak set by the operator).
+# - cluster ports 7800/57800 (Infinispan/JGroups): only Keycloak pods of this ring → one cache cluster
+# - HTTP 8080: the gateway (Envoy) and pods in this namespace
+# - management 9000 (health, metrics): anyone in the cluster (kubelet probes, Prometheus later)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: keycloak-ring
+  labels:
+    kc-platform/ring: {{ .Values.ring | quote }}
+spec:
+  podSelector:
+    matchLabels:
+      app: keycloak
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: keycloak
+      ports:
+        - { port: 7800, protocol: TCP }
+        - { port: 57800, protocol: TCP }
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.routes.gateway.namespace }}
+        - podSelector: {}
+      ports:
+        - { port: 8080, protocol: TCP }
+    - ports:
+        - { port: 9000, protocol: TCP }
+{{- end }}

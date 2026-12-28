@@ -13,11 +13,22 @@ database:
     limits:   { memory: 512Mi }
 
 keycloak:
-  name: keycloak
+  # Phase 3d: two groups of Keycloak pods – one Keycloak resource each, same image, same DB, ONE cache cluster.
+  #   admin  → admin console + Admin API (admin hostname)      engine → customer logins and tokens (login hostname)
+  groups:
+    admin:
+      name: keycloak-admin
+      instances: 1
+    engine:
+      name: keycloak-engine
+      instances: 2
+  # Our own NetworkPolicy for the ring (templates/networkpolicy.yaml). The operator's built-in policy is switched
+  # off: it only lets pods of the SAME Keycloak resource talk on the cluster ports, which would split admin and
+  # engine into two cache clusters.
+  networkPolicy: true
   image:
     repository: ghcr.io/rhamve/kc-platform/keycloak
     tag: latest             # pin to an immutable tag per ring, e.g. 26.7.3-7 (see values-ring0.yaml)
-  instances: 2
   startOptimized: true      # image was built with kc.sh build – skip the rebuild at start
   updateStrategy: Auto      # rolling update when compatible, recreate otherwise (Phase 8)
   # No TLS inside the cluster yet: the Gateway terminates TLS in Phase 3

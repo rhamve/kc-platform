@@ -1,60 +1,71 @@
-# Keycloak for this ring, run by the ring's Keycloak Operator.
-# The operator creates: StatefulSet {{ .Values.keycloak.name }}, services {{ .Values.keycloak.name }}-service
-# and {{ .Values.keycloak.name }}-discovery, and secret {{ .Values.keycloak.name }}-initial-admin.
+{{- /*
+Keycloak for this ring, run by the ring's Keycloak Operator – one Keycloak resource per group (Phase 3d):
+  keycloak-admin  (admin console, Admin API)   keycloak-engine (customer logins, tokens)
+Both use the same image, the same database and the same settings, so they form ONE Infinispan cache cluster
+(discovery via the shared database, jdbc-ping). For each resource the operator creates a StatefulSet
+<name>, services <name>-service and <name>-discovery, and secret <name>-initial-admin.
+*/}}
+{{- range $role := list "admin" "engine" }}
+{{- $g := index $.Values.keycloak.groups $role }}
+---
 apiVersion: k8s.keycloak.org/v2beta1
 kind: Keycloak
 metadata:
-  name: {{ .Values.keycloak.name }}
+  name: {{ $g.name }}
   labels:
     app.kubernetes.io/part-of: kc-platform
-    kc-platform/ring: {{ .Values.ring | quote }}
+    kc-platform/ring: {{ $.Values.ring | quote }}
+    kc-platform/role: {{ $role }}
   annotations:
     argocd.argoproj.io/sync-wave: "1"      # after the database
 spec:
-  instances: {{ .Values.keycloak.instances }}
-  image: "{{ .Values.keycloak.image.repository }}:{{ .Values.keycloak.image.tag }}"
-  startOptimized: {{ .Values.keycloak.startOptimized }}
+  instances: {{ $g.instances }}
+  image: "{{ $.Values.keycloak.image.repository }}:{{ $.Values.keycloak.image.tag }}"
+  startOptimized: {{ $.Values.keycloak.startOptimized }}
   update:
-    strategy: {{ .Values.keycloak.updateStrategy }}
+    strategy: {{ $.Values.keycloak.updateStrategy }}
   db:
     vendor: postgres
-    host: {{ .Values.database.name }}-rw
-    database: {{ .Values.database.database }}
+    host: {{ $.Values.database.name }}-rw
+    database: {{ $.Values.database.database }}
     usernameSecret:
-      name: {{ .Values.database.name }}-app
+      name: {{ $.Values.database.name }}-app
       key: username
     passwordSecret:
-      name: {{ .Values.database.name }}-app
+      name: {{ $.Values.database.name }}-app
       key: password
   http:
-    httpEnabled: {{ .Values.keycloak.httpEnabled }}
+    httpEnabled: {{ $.Values.keycloak.httpEnabled }}
   hostname:
-    {{- with .Values.keycloak.hostname.hostname }}
+    {{- with $.Values.keycloak.hostname.hostname }}
     hostname: {{ . }}
     {{- end }}
-    {{- with .Values.keycloak.hostname.admin }}
+    {{- with $.Values.keycloak.hostname.admin }}
     admin: {{ . }}
     {{- end }}
-    strict: {{ .Values.keycloak.hostname.strict }}
-    backchannelDynamic: {{ .Values.keycloak.hostname.backchannelDynamic }}
-  {{- with .Values.keycloak.proxyHeaders }}
+    strict: {{ $.Values.keycloak.hostname.strict }}
+    backchannelDynamic: {{ $.Values.keycloak.hostname.backchannelDynamic }}
+  {{- with $.Values.keycloak.proxyHeaders }}
   proxy:
     headers: {{ . }}
   {{- end }}
   ingress:
-    enabled: false                        # no Ingress controller; Gateway API routes come in Phase 3
+    enabled: false                        # no Ingress controller – Gateway API routes (templates/httproutes.yaml)
+  networkPolicy:
+    enabled: false                        # replaced by templates/networkpolicy.yaml (admin + engine in one cluster)
   resources:
-    {{- toYaml .Values.keycloak.resources | nindent 4 }}
+    {{- toYaml ($g.resources | default $.Values.keycloak.resources) | nindent 4 }}
   scheduling:
-    topologySpreadConstraints:            # one pod per zone (az-a / az-b) when possible
+    topologySpreadConstraints:            # spread each group over the zones (az-a / az-b) when possible
       - maxSkew: 1
         topologyKey: topology.kubernetes.io/zone
         whenUnsatisfiable: ScheduleAnyway
         labelSelector:
           matchLabels:
             app: keycloak
-            app.kubernetes.io/instance: {{ .Values.keycloak.name }}
-  {{- with .Values.keycloak.additionalOptions }}
+            app.kubernetes.io/instance: {{ $g.name }}
+  {{- with $.Values.keycloak.additionalOptions }}
   additionalOptions:
     {{- toYaml . | nindent 4 }}
   {{- end }}
+{{- end }}
