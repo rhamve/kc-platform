@@ -11,6 +11,8 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: keycloak-login
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"   # AFTER the Keycloak resources (wave 1) – their Services must exist first
   labels:
     kc-platform/ring: {{ $.Values.ring | quote }}
 spec:
@@ -33,6 +35,8 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: keycloak-admin
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"   # AFTER the Keycloak resources (wave 1) – their Services must exist first
   labels:
     kc-platform/ring: {{ $.Values.ring | quote }}
 spec:

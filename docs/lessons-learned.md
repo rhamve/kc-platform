@@ -262,3 +262,24 @@ but users come in on the Mac's port 8880 (8880 → kind node :80 → Envoy :8080
 from the chart value `routes.publicPort`. Until it's pushed, use the full URL
 http://admin.ring0.localtest.me:8880/admin/master/console/. Lesson: whenever the outside port differs from the
 listener port (port mappings, NAT, load balancers), redirects must state the public port explicitly.
+
+### 37. zsh: "unknown file attribute: 3" when pasting a command with a `#` comment
+**Problem faced:** `kubectl … | tail -1    # (3) members: …` failed with `zsh: unknown file attribute: 3`.
+By default zsh doesn't treat `#` as a comment on the interactive command line, so `(3)` was read as a glob qualifier.
+**Date & time:** 2026-12-29 07:53 AEDT
+**Fix/solution:** leave comments out when pasting, or enable them for good:
+`echo 'setopt interactivecomments' >> ~/.zshrc && source ~/.zshrc`.
+
+### 38. Phase 3d: ring0 "Sync failed" – new Keycloak resources never created, routes broken
+**Problem faced:** after the admin/engine split push, Argo CD showed ring0 **Degraded / OutOfSync / Sync failed (retried 5
+times)**. `keycloak-admin` and `keycloak-engine` were **Missing**; both HTTPRoutes were **Degraded**:
+`service ring0/keycloak-engine-service not found` / `keycloak-admin-service not found`. Cause: a **sync-wave deadlock**.
+The routes had no sync-wave (= wave 0), so Argo CD applied them in wave 0, pointing at Services that only appear once the
+Keycloak resources (wave 1) exist. Argo CD waits for wave 0 to be healthy before starting wave 1 – which never happened.
+Side effect: the routes no longer pointed at the old `keycloak-service`, so the login/admin hostnames stopped working.
+**Date & time:** 2026-12-29 08:56 AEDT
+**Fix/solution:** give the routes `argocd.argoproj.io/sync-wave: "2"` (after Keycloak in wave 1) and push; Argo CD then
+creates the Keycloak resources first, waits for them, and switches the routes last. Diagnose with
+`kubectl -n argocd get application <app> -o jsonpath='{range .status.operationState.syncResult.resources[*]}{.kind} {.name} | {.status} | {.message}{"\n"}{end}'`
+or `argocd app get <app>` (MESSAGE column). Lesson: anything that *points at* something must sync in a **later wave** than
+the thing it points at – order = database → Keycloak → routes.
