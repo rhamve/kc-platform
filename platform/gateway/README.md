@@ -5,7 +5,7 @@
 | **3a** | Envoy Gateway + one shared Gateway on the Mac's port **8880**; first route: Argo CD UI | ✅ done – first try (`curl` → 200 OK) |
 | **3b** | Keycloak routes: `login.ring0.localtest.me` (public paths) and `admin.ring0.localtest.me` (admin console) | ✅ done (+ `/admin` redirect, lesson 35) |
 | **3c** | Keycloak `hostname` / `hostname-admin` / `proxy-headers` to match the routes | ✅ done (issuer = public URL) |
-| **3d** | ← this step: Admin/engine split: `keycloak-admin` (1 pod) + `keycloak-engine` (2 pods), one DB, one cache cluster | |
+| **3d** | ✅ done: Admin/engine split: `keycloak-admin` (1 pod) + `keycloak-engine` (2 pods), one DB, one cache cluster | |
 
 ## How a request gets in
 ```

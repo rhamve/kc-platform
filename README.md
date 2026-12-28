@@ -13,9 +13,9 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
 ## 📍 Where I am (updated at every step)
 | | |
 |---|---|
-| **Last done** | Phase 3b/3c: Keycloak through the gateway, `/admin` redirect on port 8880 (25–27 Dec 2026) |
-| **Doing now** | Phase 3d: admin/engine split – steps in [platform/gateway/README.md](platform/gateway/README.md#3d--adminengine-split) (step 0 first: permanent admin user `kcadmin`) |
-| **Next** | Phase 3b-public: Cloudflare Tunnel + Access (or Phase 4: realm config as code) |
+| **Last done** | ✅ Phase 3 (local) complete: gateway, login/admin hostnames, admin/engine split – 3 pods in one cache cluster, realm created on admin served by engines (29 Dec 2026) |
+| **Doing now** | Choose the next phase: 4 (realm config as code) – recommended – or 3b-public (Cloudflare Tunnel) |
+| **Next** | Phase 4: realm in Git, applied by keycloak-config-cli through the admin pod |
 | **Start the lab** | see "Stop and start" below |
 | **URLs** | Argo CD http://argocd.localtest.me:8880 · Keycloak admin http://admin.ring0.localtest.me:8880/admin · Keycloak login http://login.ring0.localtest.me:8880/realms/master/account |
 | **Logins** | Argo CD: `admin` + your password · Keycloak ring0: your permanent admin `kcadmin` (after 3d step 0); before that `temp-admin` from `kubectl -n ring0 get secret keycloak-initial-admin -o jsonpath='{.data.password}' \| base64 -d` |
@@ -63,7 +63,7 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
 - [x] **1b. Login theme CSS + logo** – verified locally (`Welcome to KC Platform`, logo, `kcplatform.css`)
 - [x] **2. GitOps base** – Argo CD, app-of-apps, Keycloak Operator, CloudNativePG, ring0 Helm chart – steps in [`argocd/README.md`](argocd/README.md)
   (ring0: PostgreSQL + 2 Keycloak pods on image 26.7.3-7, one cache cluster across az-a/az-b, themed login page)
-- [ ] **3. Traffic** – Envoy Gateway ✅, login/admin hostnames ✅, admin/engine split, TLS – steps in [`platform/gateway/README.md`](platform/gateway/README.md)
+- [x] **3. Traffic** – Envoy Gateway, login/admin hostnames, `/admin` redirect, admin/engine split (TLS with 3b-public) – steps in [`platform/gateway/README.md`](platform/gateway/README.md)
 - [ ] **3b. Public access** – Cloudflare Tunnel (`cloudflared` in the cluster) + Cloudflare Access on the admin hostname
 - [ ] **4. Config as code** – realm in Git, keycloak-config-cli Job
 - [ ] **5. Synthetic logins** – smoke-test Job as Argo CD PostSync gate
