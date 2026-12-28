@@ -14,7 +14,7 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
 | | |
 |---|---|
 | **Last done** | Phase 3b/3c: Keycloak through the gateway – admin console works at http://admin.ring0.localtest.me:8880/admin/master/console/ (25 Dec 2026) |
-| **Doing now** | Push the `/admin` redirect fix (HTTPRoute) – then http://admin.ring0.localtest.me:8880/admin works too |
+| **Doing now** | Push the redirect port fix (`publicPort: 8880`) – then http://admin.ring0.localtest.me:8880/admin lands on the console |
 | **Next** | Phase 3d: admin/engine split (`keycloak-admin` 1 pod + `keycloak-engine` 2 pods) |
 | **Start the lab** | see "Stop and start" below |
 | **URLs** | Argo CD http://argocd.localtest.me:8880 · Keycloak admin http://admin.ring0.localtest.me:8880/admin/master/console/ · Keycloak login http://login.ring0.localtest.me:8880/realms/master/account |

@@ -40,3 +40,4 @@ routes:
     namespace: envoy-gateway-system
   loginHost: ""             # e.g. login.ring0.localtest.me – public paths only, /admin NOT routed
   adminHost: ""             # e.g. admin.ring0.localtest.me – admin console + Admin API
+  publicPort: 8880          # port users reach the gateway on (Mac :8880 → kind → Envoy :8080) – used in redirects

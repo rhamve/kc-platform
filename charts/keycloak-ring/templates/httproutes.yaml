@@ -49,6 +49,8 @@ spec:
       filters:
         - type: RequestRedirect
           requestRedirect:
+            scheme: http
+            port: {{ $.Values.routes.publicPort }}   # the port the browser uses, not Envoy's listener port (8080)
             path:
               type: ReplaceFullPath
               replaceFullPath: /admin/master/console/

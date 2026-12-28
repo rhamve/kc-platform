@@ -251,3 +251,14 @@ stops (here keycloak-1 was Ready after 15s, then keycloak-0 was replaced) – th
 short URL works too. Lessons: (1) find **who** answered (headers) before changing anything; (2) a mirror like whoami
 shows exactly what a proxy sends; (3) reproduce the failure with those exact headers to prove the cause – and record
 the theories that turned out wrong.
+
+### 36. `/admin` redirect points to port 8080 instead of 8880
+**Problem faced:** after lesson 35's fix, `curl -sI http://admin.ring0.localtest.me:8880/admin` returned
+`302` with `location: http://admin.ring0.localtest.me:8080/admin/master/console/` – the browser can't reach port 8080.
+A Gateway API `RequestRedirect` without a `port` uses the **listener's** port – Envoy listens on 8080 inside the cluster,
+but users come in on the Mac's port 8880 (8880 → kind node :80 → Envoy :8080).
+**Date & time:** 2026-12-25 18:43 AEDT
+**Fix/solution:** set the port (and scheme) explicitly in the redirect: `requestRedirect: { scheme: http, port: 8880, … }`,
+from the chart value `routes.publicPort`. Until it's pushed, use the full URL
+http://admin.ring0.localtest.me:8880/admin/master/console/. Lesson: whenever the outside port differs from the
+listener port (port mappings, NAT, load balancers), redirects must state the public port explicitly.
