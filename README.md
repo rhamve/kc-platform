@@ -14,8 +14,8 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
 | | |
 |---|---|
 | **Last done** | ✅ Phase 3 (local) complete: gateway, login/admin hostnames, admin/engine split – 3 pods in one cache cluster, realm created on admin served by engines (29 Dec 2026) |
-| **Doing now** | Choose the next phase: 4 (realm config as code) – recommended – or 3b-public (Cloudflare Tunnel) |
-| **Next** | Phase 4: realm in Git, applied by keycloak-config-cli through the admin pod |
+| **Doing now** | Phase 4: realm config as code – steps in [charts/keycloak-ring/realms/README.md](charts/keycloak-ring/realms/README.md) (step 0 first: service account `config-cli` + Secret) |
+| **Next** | Phase 5: ring1 on AWS (Terraform: EC2 Graviton + k3s + Argo CD + Cloudflare Tunnel/Access) |
 | **Start the lab** | see "Stop and start" below |
 | **URLs** | Argo CD http://argocd.localtest.me:8880 · Keycloak admin http://admin.ring0.localtest.me:8880/admin · Keycloak login http://login.ring0.localtest.me:8880/realms/master/account |
 | **Logins** | Argo CD: `admin` + your password · Keycloak ring0: your permanent admin `kcadmin` (after 3d step 0); before that `temp-admin` from `kubectl -n ring0 get secret keycloak-initial-admin -o jsonpath='{.data.password}' \| base64 -d` |
@@ -65,7 +65,7 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
   (ring0: PostgreSQL + 2 Keycloak pods on image 26.7.3-7, one cache cluster across az-a/az-b, themed login page)
 - [x] **3. Traffic** – Envoy Gateway, login/admin hostnames, `/admin` redirect, admin/engine split (TLS with 3b-public) – steps in [`platform/gateway/README.md`](platform/gateway/README.md)
 - [ ] **3b. Public access** – Cloudflare Tunnel (`cloudflared` in the cluster) + Cloudflare Access on the admin hostname
-- [ ] **4. Config as code** – realm in Git, keycloak-config-cli Job
+- [ ] **4. Config as code** – realm in Git, keycloak-config-cli Job – steps in [`charts/keycloak-ring/realms/README.md`](charts/keycloak-ring/realms/README.md)
 - [ ] **5. Synthetic logins** – smoke-test Job as Argo CD PostSync gate
 - [ ] **6. BFF** – Spring Boot OAuth2 client + Redis sessions
 - [ ] **7. Observability** – Prometheus/Grafana, Keycloak metrics and events

@@ -1,0 +1,47 @@
+# Realm demo3d – managed from Git (Phase 4). Change this file and push: keycloak-config-cli applies it.
+# Only what is listed here is managed; secrets come from environment variables via $(env:NAME).
+realm: demo3d
+enabled: true
+displayName: Demo 3D
+loginTheme: kcplatform
+bruteForceProtected: true          # lock accounts after repeated failed logins
+registrationAllowed: false
+loginWithEmailAllowed: true
+
+roles:
+  realm:
+    - name: app-user
+      description: Can use the demo apps
+    - name: app-admin
+      description: Admin of the demo apps
+
+clients:
+  # Public client for a browser app (like my-spa in the Compose lab): auth code + PKCE, no secret
+  - clientId: demo-spa
+    name: Demo SPA
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    redirectUris:
+      - http://localhost:9999/callback
+    webOrigins:
+      - http://localhost:9999
+    attributes:
+      pkce.code.challenge.method: S256
+
+users:
+  - username: alice
+    email: alice@example.com
+    firstName: Alice
+    lastName: Demo
+    enabled: true
+    emailVerified: true
+    credentials:
+      - type: password
+        value: $(env:DEMO_ALICE_PASSWORD)
+        temporary: false
+    realmRoles:
+      - app-user
+      - app-admin

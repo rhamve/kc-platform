@@ -1,0 +1,11 @@
+{{- if .Values.configCli.enabled }}
+# The realm files from realms/ in this chart, mounted into the keycloak-config-cli Job.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-realm-config
+  labels:
+    kc-platform/ring: {{ .Values.ring | quote }}
+data:
+{{ (.Files.Glob "realms/*.yaml").AsConfig | indent 2 }}
+{{- end }}

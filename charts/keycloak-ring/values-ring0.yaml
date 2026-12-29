@@ -22,3 +22,7 @@ keycloak:
 routes:
   loginHost: login.ring0.localtest.me
   adminHost: admin.ring0.localtest.me
+
+# Phase 4: apply realms/*.yaml after every sync
+configCli:
+  enabled: true

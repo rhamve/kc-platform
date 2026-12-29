@@ -1,0 +1,59 @@
+{{- if .Values.configCli.enabled }}
+# keycloak-config-cli: makes Keycloak match the realm files in Git, through the Admin REST API of the ADMIN pod.
+# Argo CD PostSync hook: runs after every successful sync, once Keycloak is healthy; the previous run is deleted first.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-config
+  labels:
+    kc-platform/ring: {{ .Values.ring | quote }}
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    checksum/realms: {{ (.Files.Glob "realms/*.yaml").AsConfig | sha256sum | trunc 12 }}
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: keycloak-config-cli
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: keycloak-config-cli
+          image: {{ .Values.configCli.image }}
+          env:
+            - name: KEYCLOAK_URL
+              value: http://{{ .Values.keycloak.groups.admin.name }}-service:8080
+            - name: KEYCLOAK_GRANTTYPE
+              value: client_credentials
+            - name: KEYCLOAK_CLIENTID
+              value: {{ .Values.configCli.clientId }}
+            - name: KEYCLOAK_CLIENTSECRET
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.configCli.secretName }}, key: client-secret }
+            - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
+              value: "true"
+            - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT
+              value: 180s
+            - name: IMPORT_FILES_LOCATIONS
+              value: /config/*
+            # $(env:NAME) in realm files is replaced from these environment variables – no passwords in Git
+            - name: IMPORT_VARSUBSTITUTION_ENABLED
+              value: "true"
+            - name: DEMO_ALICE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.configCli.secretName }}, key: demo-alice-password }
+          volumeMounts:
+            - name: realms
+              mountPath: /config
+              readOnly: true
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits:   { memory: 512Mi }
+      volumes:
+        - name: realms
+          configMap:
+            name: keycloak-realm-config
+{{- end }}

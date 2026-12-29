@@ -52,3 +52,12 @@ routes:
   loginHost: ""             # e.g. login.ring0.localtest.me – public paths only, /admin NOT routed
   adminHost: ""             # e.g. admin.ring0.localtest.me – admin console + Admin API
   publicPort: 8880          # port users reach the gateway on (Mac :8880 → kind → Envoy :8080) – used in redirects
+
+# Phase 4: realm configuration as code. Files in realms/ are applied by keycloak-config-cli (a Job that runs after
+# every Argo CD sync) through the ADMIN pod's Admin REST API. Credentials come from a Secret created by hand.
+configCli:
+  enabled: false
+  # built against Keycloak 26.7.x (see the compatibility table in the keycloak-config-cli README)
+  image: quay.io/adorsys/keycloak-config-cli:latest-26.7.4
+  clientId: config-cli            # service-account client in the master realm with the realm role "admin"
+  secretName: kc-config-cli       # keys: client-secret, demo-alice-password
