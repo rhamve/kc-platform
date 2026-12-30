@@ -2,7 +2,7 @@
 # Only what is listed here is managed; secrets come from environment variables via $(env:NAME).
 realm: demo3d
 enabled: true
-displayName: Demo 3D
+displayName: Demo 3D (from Git)
 loginTheme: kcplatform
 bruteForceProtected: true          # lock accounts after repeated failed logins
 registrationAllowed: false
