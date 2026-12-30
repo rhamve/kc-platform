@@ -14,7 +14,7 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
 | | |
 |---|---|
 | **Last done** | Phase 4: realm `demo3d` from Git works end to end – alice's account page loads after the gateway fix (`X-Forwarded-Port: 8880`, lessons-learned 41) (30 Dec 2026) |
-| **Doing now** | Phase 4 GitOps experiments ([charts/keycloak-ring/realms/README.md](charts/keycloak-ring/realms/README.md) → "Try GitOps for realms"): 1 change via Git · 2 add a client · 3 remove it · 4 drift |
+| **Doing now** | Phase 4 GitOps experiments ([charts/keycloak-ring/realms/README.md](charts/keycloak-ring/realms/README.md) → "Try GitOps for realms"): ✅ 1 change via Git (30 Dec) · ▶ 2 add a client · 3 remove it · 4 drift |
 | **Next** | Phase 5: ring1 on AWS (Terraform: EC2 Graviton + k3s + Argo CD + Cloudflare Tunnel/Access) |
 | **Start the lab** | see "Stop and start" below |
 | **URLs** | Argo CD http://argocd.localtest.me:8880 · Keycloak admin http://admin.ring0.localtest.me:8880/admin · Keycloak login http://login.ring0.localtest.me:8880/realms/master/account |

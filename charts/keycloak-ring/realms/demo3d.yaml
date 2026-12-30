@@ -31,6 +31,21 @@ clients:
     attributes:
       pkce.code.challenge.method: S256
 
+  # Experiment 2: a second browser app, added only through Git
+  - clientId: demo-spa2
+    name: Demo SPA 2
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    redirectUris:
+      - http://localhost:9998/callback
+    webOrigins:
+      - http://localhost:9998
+    attributes:
+      pkce.code.challenge.method: S256
+      
 users:
   - username: alice
     email: alice@example.com
