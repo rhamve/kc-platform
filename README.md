@@ -13,8 +13,8 @@ Related labs (left untouched – use them for MFA / TOTP and other feature exper
 ## 📍 Where I am (updated at every step)
 | | |
 |---|---|
-| **Last done** | ✅ Phase 3 (local) complete: gateway, login/admin hostnames, admin/engine split – 3 pods in one cache cluster, realm created on admin served by engines (29 Dec 2026) |
-| **Doing now** | Phase 4: realm config as code – steps in [charts/keycloak-ring/realms/README.md](charts/keycloak-ring/realms/README.md) (step 0 first: service account `config-cli` + Secret) |
+| **Last done** | Phase 4 works: realm `demo3d` comes from Git – Job `keycloak-config` (keycloak-config-cli as service account `config-cli`) completes; alice logs in (29 Dec 2026) |
+| **Doing now** | Fix for alice's account page error found (30 Dec 2026): Envoy sent no `X-Forwarded-Port`, Keycloak refused the token request (403 "Invalid origin", lessons-learned 41). Routes now add `X-Forwarded-Port: 8880` – push, then retest alice's account page. After that: Phase 4 GitOps experiments |
 | **Next** | Phase 5: ring1 on AWS (Terraform: EC2 Graviton + k3s + Argo CD + Cloudflare Tunnel/Access) |
 | **Start the lab** | see "Stop and start" below |
 | **URLs** | Argo CD http://argocd.localtest.me:8880 · Keycloak admin http://admin.ring0.localtest.me:8880/admin · Keycloak login http://login.ring0.localtest.me:8880/realms/master/account |

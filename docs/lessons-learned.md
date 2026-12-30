@@ -283,3 +283,40 @@ creates the Keycloak resources first, waits for them, and switches the routes la
 `kubectl -n argocd get application <app> -o jsonpath='{range .status.operationState.syncResult.resources[*]}{.kind} {.name} | {.status} | {.message}{"\n"}{end}'`
 or `argocd app get <app>` (MESSAGE column). Lesson: anything that *points at* something must sync in a **later wave** than
 the thing it points at – order = database → Keycloak → routes.
+
+### 39. zsh: "Missing form parameter: grant_type" – variables holding several curl options
+**Problem faced:** a test stored curl options in variables (`D="-d grant_type=… -d client_id=…"`, then `curl $H $D $T`).
+Every call answered `{"error":"invalid_request","error_description":"Missing form parameter: grant_type"}`.
+bash splits an unquoted `$D` into separate words; **zsh does not** – `$D` stays one single argument, so curl got one
+mangled `-d` value (and mangled headers).
+**Date & time:** 2026-12-30 14:40 AEDT
+**Fix/solution:** write the options out in full on the command line (no variables), or in zsh use `${=D}` to force
+splitting, or put them in an array: `D=(-d grant_type=x -d client_id=y)` then `curl "${D[@]}"`.
+Lesson: commands copied from bash examples can behave differently in zsh (see also 37).
+
+### 40. Keycloak log: "Non-secure context detected; cookies are not secured"
+**Problem faced:** the Keycloak pods log `WARN … Non-secure context detected; cookies are not secured, and will not be
+available in cross-origin POST requests` while users log in.
+**Date & time:** 2026-12-30 (seen while investigating 41)
+**Fix/solution:** harmless in this lab – it appears because the lab runs on plain **HTTP** (no TLS), so Keycloak can't
+set the `Secure` flag on its cookies. It is **not** the cause of 41. It goes away once the ring is served over HTTPS
+(Phase 5: Cloudflare in front, or TLS on the Gateway). Never run real users over HTTP.
+
+### 41. Account console: "Something went wrong – Server responded with an invalid status" (token request 403 "Invalid origin")
+**Problem faced:** alice could log in to http://login.ring0.localtest.me:8880/realms/demo3d/account, but the page then
+showed "Server responded with an invalid status". Envoy's access log:
+`POST /realms/demo3d/protocol/openid-connect/token → 403 … via_upstream` (answered by Keycloak, on both engine pods).
+A direct test against an engine pod with a dummy code proved the cause:
+- T1, headers like Envoy (`X-Forwarded-For` + `X-Forwarded-Proto`, **no** `X-Forwarded-Port`) → `{"error":"Invalid origin"}`
+- T2, same plus `X-Forwarded-Port: 8880` → `invalid_grant "Code not valid"` (accepted – only the dummy code was wrong)
+- T3, no forwarding headers → `invalid_grant` (accepted)
+With `proxy-headers=xforwarded`, Keycloak takes scheme/port from the X-Forwarded-* headers; with Proto `http` and no Port it
+assumes **80**. The browser sends `Origin: http://login.ring0.localtest.me:8880`, which then looks like a different site,
+so Keycloak's CORS/origin check refuses the token request. Same root cause as 35 (test D).
+Wrong theory on the way: alice missing the role `default-roles-demo3d` (the role was there).
+**Date & time:** 2026-12-29 (seen) – 2026-12-30 14:41 AEDT (cause proven)
+**Fix/solution:** the HTTPRoutes now add `X-Forwarded-Port: 8880` (from `routes.publicPort`) to every request with a
+Gateway API `RequestHeaderModifier` filter, on both the login and admin routes. Lessons: (1) "invalid status" in a
+Keycloak JS page = look for the failing XHR (token request) in the gateway log; (2) a reverse proxy must forward the
+**complete** public address – scheme, host **and port** – or Keycloak's origin checks and redirects break.
+

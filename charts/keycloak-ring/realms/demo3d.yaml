@@ -43,5 +43,7 @@ users:
         value: $(env:DEMO_ALICE_PASSWORD)
         temporary: false
     realmRoles:
+      - default-roles-demo3d   # Keycloak's default role (account console access: view-profile, manage-account).
+                               # keycloak-config-cli sets the user's roles to exactly this list, so it must be included.
       - app-user
       - app-admin

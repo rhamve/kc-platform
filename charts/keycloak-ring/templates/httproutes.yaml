@@ -25,6 +25,14 @@ spec:
     - matches:
         - path: { type: PathPrefix, value: /realms/ }
         - path: { type: PathPrefix, value: /resources/ }
+      filters:
+        # Envoy sends X-Forwarded-For/-Proto but no X-Forwarded-Port, so Keycloak assumed port 80: the browser's Origin
+        # (:8880) then looked cross-site → token request 403 "Invalid origin" (lessons-learned 41, root cause of 35).
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Port
+                value: {{ $.Values.routes.publicPort | quote }}
       backendRefs:
         - name: {{ $engineSvc }}
           port: 8080
@@ -62,6 +70,14 @@ spec:
             statusCode: 302
     - matches:
         - path: { type: PathPrefix, value: / }
+      filters:
+        # Envoy sends X-Forwarded-For/-Proto but no X-Forwarded-Port, so Keycloak assumed port 80: the browser's Origin
+        # (:8880) then looked cross-site → token request 403 "Invalid origin" (lessons-learned 41, root cause of 35).
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Port
+                value: {{ $.Values.routes.publicPort | quote }}
       backendRefs:
         - name: {{ $adminSvc }}
           port: 8080
